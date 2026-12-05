@@ -1,0 +1,101 @@
+{
+  "id": "jd-ba3afa0dac633aabfd47",
+  "hash": "ba3afa0dac633aabfd4754e2c424244afb311b8e43adece4f2941c0eb6095b44",
+  "jdText": "SYNTHETIC DEMO ROLE - NO REAL EMPLOYER\nLending Product Analyst | Cedar Practice Company\n\nRequired qualifications\n- Hands-on experience with Python or SQL.\n- At least 2 years of product management experience in consumer lending.\n\nPreferred qualifications\n- Cloud certification is preferred.\n\nDevelopment after joining\n- During your first year, you will learn cloud fundamentals.\n\nBenefits\n- Flexible working hours.\n",
+  "jdHash": "09accd9d2d000e981a76b9f53e7bb7136a16a66c706c2a8ea1d80d6425c762cd",
+  "requirements": [
+    {
+      "id": "programming",
+      "text": "Hands-on experience with Python or SQL.",
+      "source": {
+        "start": 115,
+        "end": 154,
+        "text": "Hands-on experience with Python or SQL.",
+        "line": 5
+      },
+      "importance": "required",
+      "horizon": "entry",
+      "critical": false,
+      "kind": "skill",
+      "terms": [
+        "Python",
+        "SQL"
+      ],
+      "operator": "any",
+      "requiresReview": false
+    },
+    {
+      "id": "lending-tenure",
+      "text": "At least 2 years of product management experience in consumer lending.",
+      "source": {
+        "start": 157,
+        "end": 227,
+        "text": "At least 2 years of product management experience in consumer lending.",
+        "line": 6
+      },
+      "importance": "required",
+      "horizon": "entry",
+      "critical": true,
+      "kind": "experience",
+      "terms": [
+        "product management",
+        "consumer lending"
+      ],
+      "operator": "all",
+      "minYears": 2,
+      "scope": "product management in consumer lending",
+      "requiresReview": true
+    },
+    {
+      "id": "cloud-certification",
+      "text": "Cloud certification is preferred.",
+      "source": {
+        "start": 256,
+        "end": 289,
+        "text": "Cloud certification is preferred.",
+        "line": 9
+      },
+      "importance": "preferred",
+      "horizon": "entry",
+      "critical": false,
+      "kind": "credential",
+      "terms": [
+        "cloud certification"
+      ],
+      "operator": "all",
+      "requiresReview": true
+    },
+    {
+      "id": "future-cloud",
+      "text": "During your first year, you will learn cloud fundamentals.",
+      "source": {
+        "start": 319,
+        "end": 377,
+        "text": "During your first year, you will learn cloud fundamentals.",
+        "line": 12
+      },
+      "importance": "required",
+      "horizon": "future",
+      "critical": false,
+      "kind": "skill",
+      "terms": [
+        "cloud fundamentals"
+      ],
+      "operator": "all",
+      "requiresReview": false
+    }
+  ],
+  "excluded": [
+    {
+      "source": {
+        "start": 390,
+        "end": 413,
+        "text": "Flexible working hours.",
+        "line": 15
+      },
+      "reason": "Employer benefit, not an entry qualification."
+    }
+  ],
+  "warnings": [],
+  "reviewed": true
+}

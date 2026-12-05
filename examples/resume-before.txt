@@ -1,0 +1,20 @@
+SYNTHETIC DEMO - NO REAL PERSON
+Taylor Example
+example@example.test
+
+SUMMARY
+Operations reporting assistant with experience supporting a small service team.
+
+SKILLS
+Python, SQL, spreadsheets
+
+EXPERIENCE
+Reporting Assistant | Cedar Practice Company | Jan 2024 - Sep 2026
+- Prepared weekly support reports for a 12-person team.
+- Supported spreadsheet checking and weekly reporting.
+
+PROJECTS
+- Customer-support reporting exercise; internal prototype only.
+
+EDUCATION
+BSc Information Systems | Fictional Learning Institute | 2023

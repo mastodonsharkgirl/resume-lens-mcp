@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+
+test('new diagnostics work through stdio without leaking excerpts in summaries or overwriting exports', { timeout: 40_000 }, async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'lens-diagnostic-contract-'));
+  const source = 'Private Candidate Sentinel\nprivate@example.test | +1 212 555 0100\nEXPERIENCE\nAnalyst | Example | Jan 2022 - Dec 2024\n- Built Python reports for 12 teams;\n  reduced manual work by 20%.\n- Led led reviews of customer requests.\nEDUCATION\nBachelor of Science, Example College, 2021\nSKILLS\nPython, SQL';
+  await writeFile(path.join(dir, 'resume.txt'), source);
+  await writeFile(path.join(dir, 'job.txt'), 'Required Qualifications\nPython and SQL\nBachelor degree\nPreferred Qualifications\nTableau');
+  const client = new Client({ name: 'diagnostic-contract', version: '1' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: ['--import', 'tsx', 'src/cli.ts', 'serve', '--allow-root', dir, '--export-root', path.join(dir, 'exports')], stderr: 'pipe' });
+  let stderr = ''; transport.stderr?.on('data', chunk => { stderr += chunk.toString(); });
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const result = await client.callTool({ name, arguments: args });
+    assert.equal(result.isError, undefined, JSON.stringify(result));
+    return result.structuredContent as Record<string, any>;
+  };
+  try {
+    await client.connect(transport);
+    const doc = await call('inspect_resume', { path: path.join(dir, 'resume.txt') });
+    const summary = await call('score_resume', { documentId: doc.documentId, asOf: '2026-10-09', experienceLevel: 'mid' });
+    assert.ok(summary.diagnostics, 'the normal scoring flow must include new checks');
+    assert.equal(JSON.stringify(summary).includes('Private Candidate Sentinel'), false);
+    assert.equal(JSON.stringify(summary).includes('Led led'), false);
+    assert.ok(summary.diagnostics.findingCodes.length);
+    const full = await call('score_resume', { documentId: doc.documentId, asOf: '2026-10-09', experienceLevel: 'mid', detail: 'evidence' });
+    assert.equal(full.diagnostics.text.bulletMetrics.count, 2, 'semicolons and wrapping cannot invent extra bullets');
+    assert.equal(full.diagnostics.text.length.actualPages, null);
+    assert.equal(full.diagnostics.parsing.scope, 'text_only');
+    assert.ok(full.diagnostics.text.findings.some((f: any) => f.evidence.some((q: any) => q.text.toLowerCase().includes('led led'))));
+    const extracted = await call('extract_job_keywords', { path: path.join(dir, 'job.txt') });
+    assert.ok(JSON.stringify(extracted).includes('Python'));
+    const scan = await call('scan_resume_keywords', { documentId: doc.documentId, path: path.join(dir, 'job.txt'), asOf: '2026-10-09' });
+    assert.equal(JSON.stringify(scan).includes('Private Candidate Sentinel'), false);
+    const letter = await call('check_cover_letter', { text: 'Dear Hiring Manager,\n\nI am applying for the Analyst role at [Company]. I believe I am a team player.\n\nSincerely,\nPrivate Candidate Sentinel', targetRole: 'Analyst', detail: 'evidence' });
+    assert.ok(letter.checks.some((c: any) => c.status !== 'pass'));
+    assert.ok(JSON.stringify(letter).includes('[Company]'));
+    const paddedLetter = '  \nDear Hiring Manager,\n\nApplying for [Job Title].\n\nRegards,\nFictional Applicant\n  ';
+    const padded = await call('check_cover_letter', { text: paddedLetter, detail: 'evidence' });
+    for (const check of padded.checks) for (const q of check.evidence) assert.equal(paddedLetter.slice(q.start, q.end), q.text);
+    const paddedJd = ' \nRequired Qualifications\nPython and SQL\n  ';
+    const paddedKeywords = await call('extract_job_keywords', { text: paddedJd });
+    for (const term of paddedKeywords.items) for (const q of term.sources) assert.equal(paddedJd.slice(q.start, q.end), q.text);
+    const exact = await call('export_resume_text', { documentId: doc.documentId, mode: 'exact', filename: 'extracted.txt' });
+    assert.equal(await readFile(exact.path, 'utf8'), full.document.text);
+    const overwrite = await client.callTool({ name: 'export_resume_text', arguments: { documentId: doc.documentId, filename: 'extracted.txt' } });
+    assert.equal(overwrite.isError, true);
+    const traversal = await client.callTool({ name: 'export_resume_text', arguments: { documentId: doc.documentId, filename: '../outside.txt' } });
+    assert.equal(traversal.isError, true);
+    const disallowed = await client.callTool({ name: 'extract_job_keywords', arguments: { path: path.join(process.cwd(), 'README.md') } });
+    assert.equal(disallowed.isError, true);
+    const exported = await call('export_report', { analysisId: full.id, format: 'html', filename: 'diagnostics.html' });
+    const html = await readFile(exported.path, 'utf8');
+    assert.match(html, /Proofreading/);
+    assert.match(html, /Parser preview/);
+    assert.match(html, /Length and section balance/);
+    assert.equal(stderr.includes('Private Candidate Sentinel'), false);
+  } finally { await client.close(); }
+});

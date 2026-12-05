@@ -1,0 +1,14 @@
+import net from 'node:net';
+import tls from 'node:tls';
+import http from 'node:http';
+import https from 'node:https';
+import dns from 'node:dns';
+import dgram from 'node:dgram';
+import { syncBuiltinESMExports } from 'node:module';
+const deny = () => { throw new Error('TEST_NETWORK_DISABLED'); };
+net.connect = net.createConnection = net.Socket.prototype.connect = deny;
+tls.connect = http.request = http.get = https.request = https.get = deny;
+dns.lookup = dns.resolve = dns.promises.lookup = dns.promises.resolve = deny;
+dgram.createSocket = deny;
+globalThis.fetch = deny;
+syncBuiltinESMExports();

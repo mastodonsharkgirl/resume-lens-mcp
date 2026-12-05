@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "name": "Runner contract self-test (public synthetic examples)",
+  "asOf": "2026-10-13",
+  "cases": [
+    {
+      "id": "activity-python",
+      "category": "activity",
+      "text": "Built Python reports for the finance team.",
+      "requirement": { "text": "Required Python capability", "terms": ["Python"] },
+      "expected": { "statuses": ["supported"], "reviewSupport": "accept" },
+      "rationale": "An explicit action uses the requested tool."
+    },
+    {
+      "id": "list-sql",
+      "category": "mention",
+      "text": "SKILLS\nSQL",
+      "requirement": { "text": "Required SQL capability", "terms": ["SQL"] },
+      "expected": { "statuses": ["mentioned_only"], "reviewSupport": "reject" },
+      "rationale": "A skills list supplies a mention but no activity evidence."
+    },
+    {
+      "id": "missing-kubernetes",
+      "category": "missing",
+      "text": "Created schedules for tutors.",
+      "requirement": { "text": "Required Kubernetes capability", "terms": ["Kubernetes"] },
+      "expected": { "statuses": ["not_evidenced"], "reviewSupport": "reject" },
+      "rationale": "The requested tool is absent from the supplied activity."
+    },
+    {
+      "id": "alternative-java",
+      "category": "activity",
+      "text": "Used Java to prepare inventory summaries.",
+      "requirement": { "text": "Required Java capability", "terms": ["Java"] },
+      "expected": { "statuses": ["supported", "needs_review"], "reviewSupport": "unassessed" },
+      "rationale": "Runner contract example for alternative labels; excluded from binary support metrics."
+    }
+  ]
+}

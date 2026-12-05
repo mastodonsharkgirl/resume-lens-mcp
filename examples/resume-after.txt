@@ -1,0 +1,21 @@
+SYNTHETIC DEMO - NO REAL PERSON
+Taylor Example
+example@example.test
+
+SUMMARY
+Operations reporting assistant who built reporting tools for an internal service team.
+
+SKILLS
+Python, SQL, spreadsheets
+
+EXPERIENCE
+Reporting Assistant | Cedar Practice Company | Jan 2024 - Sep 2026
+- Built a Python script to consolidate weekly support reports for a 12-person team.
+- Built SQL queries to reconcile 120 support tickets against weekly dashboard totals.
+- Reduced weekly report preparation time from five hours to three hours after introducing the reporting script.
+
+PROJECTS
+- Built an internal customer-support dashboard prototype for practice; it was not a production lending product.
+
+EDUCATION
+BSc Information Systems | Fictional Learning Institute | 2023

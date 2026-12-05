@@ -1,0 +1,50 @@
+{
+  "name": "resume-lens-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline, evidence-first resume and job-description analysis over MCP",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "resume-lens": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.txt"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "npm run typecheck && npm test && npm run build",
+    "demo": "node dist/cli.js demo --out outputs/demo",
+    "notices": "node scripts/notices.mjs",
+    "qa": "npm run check && node scripts/run-synthetic-demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "mammoth": "1.13.0",
+    "pdfjs-dist": "6.4.299",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cfworker/json-schema": "4.1.1",
+    "@types/node": "24.10.1",
+    "@types/yauzl": "2.10.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "mammoth": {
+      "argparse": "2.0.1"
+    }
+  }
+}

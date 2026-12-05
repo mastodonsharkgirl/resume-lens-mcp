@@ -1,0 +1,4 @@
+[
+  { "resume": "examples/resume-before.txt", "requirements": "examples/reviewed-requirements.json", "confirmText": true, "asOf": "2026-10-08" },
+  { "resume": "examples/resume-after.txt", "requirements": "examples/reviewed-requirements.json", "confirmText": true, "asOf": "2026-10-08" }
+]
