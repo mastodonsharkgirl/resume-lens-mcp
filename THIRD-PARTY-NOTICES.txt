@@ -176,7 +176,7 @@ Package absent on this host; consult the pinned registry archive for its license
 @napi-rs/canvas-linux-x64-gnu@1.2.1
 Declared license: MIT
 Registry archive: https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-1.2.1.tgz
-Package absent on this host; consult the pinned registry archive for its license text.
+No top-level license file found; consult the package metadata and upstream archive.
 
 ========================================================================
 @napi-rs/canvas-linux-x64-musl@1.2.1
@@ -194,7 +194,7 @@ Package absent on this host; consult the pinned registry archive for its license
 @napi-rs/canvas-win32-x64-msvc@1.2.1
 Declared license: MIT
 Registry archive: https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-1.2.1.tgz
-No top-level license file found; consult the package metadata and upstream archive.
+Package absent on this host; consult the pinned registry archive for its license text.
 
 ========================================================================
 @xmldom/xmldom@0.8.15
@@ -1788,9 +1788,9 @@ SOFTWARE.
 
 
 ========================================================================
-hono@4.13.23
+hono@4.13.28
 Declared license: MIT
-Registry archive: https://registry.npmjs.org/hono/-/hono-4.13.23.tgz
+Registry archive: https://registry.npmjs.org/hono/-/hono-4.13.28.tgz
 
 --- LICENSE ---
 MIT License

@@ -35,24 +35,30 @@ async function isolatedParse(data: Buffer, kind: ResumeDocument['kind']): Promis
       env: { ...process.env, NODE_OPTIONS: '' },
     };
     const child = fork(worker, [], forkOptions);
-    let settled = false;
-    const finish = (error?: DocumentIoError, document?: ResumeDocument) => {
-      if (settled) return;
-      settled = true; clearTimeout(timer);
-      if (error) reject(error); else resolve(document!);
+    // The worker exits after flushing its IPC reply. Keep the parser slot until
+    // the process and its stdio streams have actually closed.
+    let document: ResumeDocument | undefined;
+    let failure: DocumentIoError | undefined;
+    const abort = (error: DocumentIoError) => {
+      failure ??= error;
+      if (child.pid && !child.killed) child.kill('SIGKILL');
     };
-    const timer = setTimeout(() => { child.kill(); finish(new DocumentIoError('PARSE_TIMEOUT')); }, PARSE_TIMEOUT_MS);
+    const timer = setTimeout(() => abort(new DocumentIoError('PARSE_TIMEOUT')), PARSE_TIMEOUT_MS);
     // PDF/library diagnostics may contain source data. Never forward either stream to the host.
     child.stdout?.resume(); child.stderr?.resume();
-    child.once('error', () => finish(new DocumentIoError('PARSE_FAILED')));
-    child.once('exit', () => { if (!settled) finish(new DocumentIoError('PARSE_FAILED')); });
+    child.once('error', () => abort(new DocumentIoError('PARSE_FAILED')));
     child.once('message', (message: unknown) => {
       const reply = message as { ok?: boolean; document?: ResumeDocument; code?: unknown };
-      if (reply.ok && reply.document) finish(undefined, reply.document);
-      else finish(new DocumentIoError(isIoErrorCode(reply.code) ? reply.code : 'PARSE_FAILED'));
-      child.kill();
+      if (reply.ok && reply.document) document = reply.document;
+      else failure ??= new DocumentIoError(isIoErrorCode(reply.code) ? reply.code : 'PARSE_FAILED');
     });
-    child.send({ data, kind }, error => { if (error) { child.kill(); finish(new DocumentIoError('PARSE_FAILED')); } });
+    child.once('close', code => {
+      clearTimeout(timer);
+      if (failure) reject(failure);
+      else if (code === 0 && document) resolve(document);
+      else reject(new DocumentIoError('PARSE_FAILED'));
+    });
+    child.send({ data, kind }, error => { if (error) abort(new DocumentIoError('PARSE_FAILED')); });
   });
 }
 

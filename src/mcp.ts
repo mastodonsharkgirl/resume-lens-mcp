@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import pkg from '../package.json' with { type: 'json' };
 import { ResumeLensService, summarizeAnalysis } from './service.js';
 import { checkDate, decisionSchema, safeError } from './validation.js';
 import type { FilePolicy } from './types.js';
@@ -23,7 +24,7 @@ async function guarded(work: () => object | Promise<object>) {
 }
 export function createMcpServer(policy: FilePolicy): McpServer {
   const service = new ResumeLensService(policy);
-  const server = new McpServer({ name: 'resume-lens', version: '0.4.3' }, {
+  const server = new McpServer({ name: 'resume-lens', version: pkg.version }, {
     instructions: `Inspect a resume then score_resume for ATS readiness plus proofreading, length/section balance, and parsing diagnostics. No JD is required. With a JD, use prepare_requirements, then prepare_evidence_review for a complete source-bound packet; use your existing host model to read ALL contexts including counterevidence and submit modelReview via review_evidence with the same fixed asOf. This MCP calls no model or sampling. Model interpretations stay labeled host_model and are not human confirmation. Do not set human confirmation flags on the user's behalf. Disclose private text exposure to this host before requesting a packet. Without a model batch the legacy deterministic path remains available. Export the report for exact findings and parser preview. Standalone keyword/letter/text tools remain available. Never relabel evidence coverage or keyword match as ATS readiness. Scores are disclosed heuristics, not employer ATS results or hiring probabilities. ${privacy}`,
     maxToolInputElements: 30_000,
   });

@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import pkg from '../package.json' with { type: 'json' };
 import { ResumeLensService, summarizeAnalysis } from './service.js';
 import { serve } from './mcp.js';
 import { generateConfig } from './config.js';
@@ -16,7 +17,7 @@ const jobSchema = z.object({ resume: z.string().min(1).max(4096), jd: z.string()
   confirmText: z.boolean().optional(), confirmRequirements: z.boolean().optional(), asOf: z.string().optional(), experienceLevel: z.enum(['early', 'mid', 'senior']).optional() }).strict();
 const modelFileSchema = z.object({ jdText: z.string().min(1).max(50_000), requirements: z.array(z.unknown()).max(200), reviewed: z.boolean().default(false) });
 
-const help = `Resume Lens 0.4.3 — offline evidence review, not an employer ATS score.
+const help = `Resume Lens ${pkg.version} — offline evidence review, not an employer ATS score.
 
 Commands:
   serve  [--allow-root DIR ...] [--export-root DIR]  Start stdio MCP (waits silently).
@@ -49,7 +50,7 @@ async function main(): Promise<void> {
   if (command === 'serve') { await serve(policy); return; }
   if (command === 'config') { process.stdout.write(generateConfig(values.client ?? 'generic', policy)); return; }
   if (command === 'doctor') {
-    process.stdout.write(JSON.stringify({ version: '0.4.3', node: process.version, nodeSupported: Number(process.versions.node.split('.')[0]) >= 24,
+    process.stdout.write(JSON.stringify({ version: pkg.version, node: process.version, nodeSupported: Number(process.versions.node.split('.')[0]) >= 24,
       platform: process.platform, transport: 'stdio', modelRequired: false, runtimeNetworkRequired: false, allowedRoots: policy.allowedRoots, exportRoot: policy.exportRoot }, null, 2)); return;
   }
   const service = new ResumeLensService(policy);

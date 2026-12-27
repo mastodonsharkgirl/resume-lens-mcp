@@ -1,6 +1,6 @@
 {
   "name": "resume-lens-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Offline, evidence-first resume and job-description analysis over MCP",
   "type": "module",
@@ -26,7 +26,8 @@
     "check": "npm run typecheck && npm test && npm run build",
     "demo": "node dist/cli.js demo --out outputs/demo",
     "notices": "node scripts/notices.mjs",
-    "qa": "npm run check && node scripts/run-synthetic-demo.mjs"
+    "smoke": "node --import ./tests/fixtures/deny-network.mjs scripts/smoke.mjs",
+    "qa": "npm run check && npm run smoke && node scripts/run-synthetic-demo.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

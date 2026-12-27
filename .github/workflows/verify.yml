@@ -19,3 +19,36 @@ jobs:
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
       - run: npm run qa
+      - name: Pack tested files and record checksum
+        run: |
+          mkdir -p "$RUNNER_TEMP/bundle"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/bundle"
+          cd "$RUNNER_TEMP/bundle"
+          sha256sum *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resume-lens-mcp
+          path: ${{ runner.temp }}/bundle/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Resume Lens MCP v0.1.1 with a tested offline MCP round trip'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: resume-lens-mcp
+      - name: Publish verified archive on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create v0.1.1 resume-lens-mcp-*.tgz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'Resume Lens MCP v0.1.1' \
+            --notes 'Run a fictional review through an MCP client over stdio. Includes consistent CLI and server version reporting and a parser shutdown fix. Download the package and verify it with SHA256SUMS. For setup, tests and examples see https://github.com/mastodonsharkgirl/resume-lens-mcp/tree/v0.1.1.'
